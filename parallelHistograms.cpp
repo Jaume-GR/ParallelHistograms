@@ -2,14 +2,12 @@
 * parallelHistograms.cpp
 *
 * Implementación paralela de una solución para el problema
-* de los histogramas acumulativos usando oneTBB y escrita en C++
+* de los histogramas acumulativos usando oneTBB y escrita en C++.
 */
 #include <oneapi/tbb.h>
 #include <iostream>
 #include <vector>
 #include <limits>
-
-// docker run --rm -it -v "${PWD}:/project" mfisherman/onetbb
 
 namespace parallelHistograms {
     // Se utilizan constexpr ya que los #define no se restringen solo al ámbito del namespace

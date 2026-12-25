@@ -2,7 +2,7 @@
 * sequentialHistograms.cpp
 *
 * Implementación secuencial de una solución para el problema
-* de los histogramas acumulativos escrita en C++
+* de los histogramas acumulativos escrita en C++.
 */
 #include <iostream>
 #include <vector>
