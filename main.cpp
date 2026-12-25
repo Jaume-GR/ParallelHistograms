@@ -520,8 +520,8 @@ int main() {
 
     // Selector de ejecución, permite escoger qué tests se ejecutarán
     const bool EXECUTE_INP_DATA_DISTR = false;
-    const bool EXECUTE_GRANULAR_PARAL = true;
-    const bool EXECUTE_INP_SIZE_VARIA = false;
+    const bool EXECUTE_GRANULAR_PARAL = false;
+    const bool EXECUTE_INP_SIZE_VARIA = true;
     const bool EXECUTE_NUM_BINS_VARIA = false;
     const bool EXECUTE_OPTIMAL_HISTOG = false;
 
@@ -559,7 +559,10 @@ int main() {
         std::vector<int> N_BINS = {4, 8, 16, 32, 100, 1000, 4096};
         t_bins_vect = N_bins_variation_test(MIN, MAX, THREAD_LIMIT, N_BINS, SIZE, 5, false);
     }
-
+    
+    // Obtención de los límites en tiempo de ejecución, esto se ejecutará si el uso de los límites predeterminados 
+    // está desactivado y si se ha ejecutado alguno de los tests que proporcionan las muestras sobre las que obtener
+    // el límite actualizado
     if(!USE_HARDCODED_LIMITS && (EXECUTE_INP_SIZE_VARIA || EXECUTE_NUM_BINS_VARIA)){
         if(!t_size_vect.empty())
             optimal_thresholds.SEQ_SIZE_LIMIT_MAGNITUDE = get_optimal_limit(t_size_vect, PREFER_PARALLEL_EXEC);
@@ -567,14 +570,16 @@ int main() {
             optimal_thresholds.SEQ_BINS_LIMIT_MAGNITUDE = get_optimal_limit(t_bins_vect, PREFER_PARALLEL_EXEC);
     }
 
-    // Como podemos ver en los resultados de la ejecución del Input Size Variation Test
-    // La ejecución secuencial és más rápida para vectores de pequeño tamaño, en nuestro caso hasta vectores del orden de 10e3,
-    // por otro lado vemos que la ejecución paralela del histograma acumulado resulta más eficaz a partir del orden de 10e4
-    // (ver imagen documento)!!!!!!!!!!!!!!!!!!!!
+    // Como podemos ver en los resultados de la ejecución de los tests de variación,
+    // la ejecución secuencial és más rápida para vectores de pequeño tamaño o con pocos contenedores,
+    // en nuestro caso hasta vectores del orden de 10e3 y contenedores hasta el orden de 10e2 
+    // (ver documento). Considerando estos resultados como punto de referencia desarrollamos
+    // el siguiente algoritmo que discrimina la ejecución de un método u otro en función del tamaño
+    // de vector y el número de contenedores.
 
-    // Considerando estos resultados como punto de referencia desarrollamos el siguiente algoritmo que discrimina la ejecución
-    // de un método u otro en función del tamaño de vector:
+    // ########## OPTIMAL CUMULATIVE HISTOGRAM FUNCTION ##########
     if(EXECUTE_OPTIMAL_HISTOG) {
+        // Generador de configuraciones
         std::uniform_int_distribution<int> skewed_coin_flip(0, 3);
         std::uniform_int_distribution<int> dist_bins_seq(4, optimal_thresholds.SEQ_BINS_LIMIT_MAGNITUDE);
         std::uniform_int_distribution<int> dist_bins_par(optimal_thresholds.SEQ_BINS_LIMIT_MAGNITUDE, 8192);

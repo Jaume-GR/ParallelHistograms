@@ -1,37 +1,38 @@
-# ParallelHistograms
+<!-- # ParallelHistograms -->
+<h1> ParallelHistograms </h1>
 
-## Índice
-- [ParallelHistograms](#parallelhistograms)
-  - [Índice](#índice)
-  - [Introducción e implementación](#introducción-e-implementación)
-  - [ParallelHistograms.cpp](#parallelhistogramscpp)
-    - [Obtención de los valores mínimo y máximo del vector](#obtención-de-los-valores-mínimo-y-máximo-del-vector)
-    - [Creación de intervalos](#creación-de-intervalos)
-    - [Conteo de muestras por intervalo](#conteo-de-muestras-por-intervalo)
-    - [Vector de histograma acumulado](#vector-de-histograma-acumulado)
-    - [Impresión de resultados](#impresión-de-resultados)
-  - [SequentialHistograms.cpp](#sequentialhistogramscpp)
-  - [Main.cpp](#maincpp)
-    - [Estructuras, tipos de datos e impresión](#estructuras-tipos-de-datos-e-impresión)
-    - [Control de ejecuciones](#control-de-ejecuciones)
-    - [Impresión](#impresión)
-      - [Impacto de la impresión y parámetro enable\_print](#impacto-de-la-impresión-y-parámetro-enable_print)
-    - [Generador aleatorio y distribuciones](#generador-aleatorio-y-distribuciones)
-      - [Distribución Uniforme](#distribución-uniforme)
-      - [Distribución Sesgada 90-10](#distribución-sesgada-90-10)
-      - [Control de la impresión del vector](#control-de-la-impresión-del-vector)
-    - [Tests](#tests)
-      - [Test 1: Impacto de la distribución de los datos sobre el rendimiento](#test-1-impacto-de-la-distribución-de-los-datos-sobre-el-rendimiento)
-      - [Test 2: Granularidad en el paralelismo](#test-2-granularidad-en-el-paralelismo)
-    - [Obtención de límites](#obtención-de-límites)
-      - [Límite 1: Test de variación del tamaño de los datos](#límite-1-test-de-variación-del-tamaño-de-los-datos)
-      - [Límite 2 (extra): Test de variación del número de particiones](#límite-2-extra-test-de-variación-del-número-de-particiones)
-      - [Estabilidad de los resultados](#estabilidad-de-los-resultados)
-      - [Consideraciones](#consideraciones)
-      - [Extracción de los límites](#extracción-de-los-límites)
-    - [Selector del método óptimo para el cálculo del histograma acumulado](#selector-del-método-óptimo-para-el-cálculo-del-histograma-acumulado)
-      - [Generador de configuraciones](#generador-de-configuraciones)
-  - [Acerca de la IA](#acerca-de-la-ia)
+<h2>Índice</h2>
+
+- [Introducción e implementación](#introducción-e-implementación)
+- [ParallelHistograms.cpp](#parallelhistogramscpp)
+  - [Obtención de los valores mínimo y máximo del vector](#obtención-de-los-valores-mínimo-y-máximo-del-vector)
+  - [Creación de intervalos](#creación-de-intervalos)
+  - [Conteo de muestras por intervalo](#conteo-de-muestras-por-intervalo)
+  - [Vector de histograma acumulado](#vector-de-histograma-acumulado)
+  - [Impresión de resultados](#impresión-de-resultados)
+- [SequentialHistograms.cpp](#sequentialhistogramscpp)
+- [Main.cpp](#maincpp)
+  - [Estructuras y tipos de datos](#estructuras-y-tipos-de-datos)
+  - [Control de ejecuciones](#control-de-ejecuciones)
+  - [Impresión](#impresión)
+    - [Impacto de la impresión y parámetro enable\_print](#impacto-de-la-impresión-y-parámetro-enable_print)
+    - [Métodos de impresión y formato de los números](#métodos-de-impresión-y-formato-de-los-números)
+  - [Generador aleatorio y distribuciones](#generador-aleatorio-y-distribuciones)
+    - [Distribución Uniforme](#distribución-uniforme)
+    - [Distribución Sesgada 90-10](#distribución-sesgada-90-10)
+    - [Control de la impresión del vector](#control-de-la-impresión-del-vector)
+  - [Tests](#tests)
+    - [Test 1: Impacto de la distribución de los datos sobre el rendimiento](#test-1-impacto-de-la-distribución-de-los-datos-sobre-el-rendimiento)
+    - [Test 2: Granularidad en el paralelismo](#test-2-granularidad-en-el-paralelismo)
+  - [Obtención de límites](#obtención-de-límites)
+    - [Límite 1: Test de variación del tamaño de los datos](#límite-1-test-de-variación-del-tamaño-de-los-datos)
+    - [Límite 2 (extra): Test de variación del número de particiones](#límite-2-extra-test-de-variación-del-número-de-particiones)
+    - [Estabilidad de los resultados](#estabilidad-de-los-resultados)
+    - [Consideraciones](#consideraciones)
+    - [Extracción de los límites](#extracción-de-los-límites)
+  - [Selector del método óptimo para el cálculo del histograma acumulado](#selector-del-método-óptimo-para-el-cálculo-del-histograma-acumulado)
+    - [Generador de configuraciones](#generador-de-configuraciones)
+- [Acerca de la IA](#acerca-de-la-ia)
 
 ## Introducción e implementación
 Este proyecto pretende ejecutar, analizar y determinar mediante distintas ejecuciones, las bondades y los defectos de la paralelización lógica. Para ello se ha utilizado la librería de oneTBB que provee de funciones que nos permiten paralelizar funciones en múltiples hilos.
@@ -188,13 +189,13 @@ Notar que al no tener paralelización tampoco hay posibilidad de problemas de in
 ## Main.cpp
 En main.cpp se centraliza toda la gestión y ejecución de pruebas para poder comparar la ejecución paralela con la secuencial.
 
-ESTRUCTURA
+Podemos definir el main en 4 grandes bloques:
 - Generación de números aleatorios
 - Tests de rendimiento
 - Obtención de límites
-- Selector inteligente
+- Selección inteligente del método óptimo
 
-### Estructuras, tipos de datos e impresión
+### Estructuras y tipos de datos
 Para poder trabajar con los resultados y las mediciones de los distintos tests realizados a lo largo del script se han implementado dos tipos de estructura (struct):
 
 - `t_samples`: la primera representa una muestra y está compuesta por un string (std::string) con el nombre de la prueba, el valor testeado (int) y el tiempo de ejecución medido (en segundos, double).
@@ -204,20 +205,31 @@ Para poder trabajar con los resultados y las mediciones de los distintos tests r
 Estas estructuras conforman muestras independientes, por lo que para trabajar con todas las muestras de una ejecución entera se utilizarán vectores de muestras (`std::vector<t_samples>` o `std::vector<t_samples_duo>`, según corresponda).
 
 ### Control de ejecuciones
+Para decidir cuál de los tests se ejecuta se ha habilitado en el *main()* de *main.cpp* una serie de booleanos que controlan la ejecución de cada uno. Basta con cambiar el valor a true del test a ejecutar.
+
+<p align="center">
+    <img src="img/main_selectors.PNG" width="70%"
+</p>
+ 
+Cada test cuenta con su propia configuración de parámetros relevantes, esto es, su propio valor de `N_BINS` y `SIZE`.
+
+Por otro lado, algunos parámetros como los valores `MAX`, `MIN` o `THREAD_LIMIT` también se encuentran en esta cabecera, pues si bien están implicados en los tests estos no son objeto principal de estudio por lo que quedan fijados en segundo plano.
 
 ### Impresión
 <!-- En cuanto a la impresión encontramos -->
 
 #### Impacto de la impresión y parámetro enable_print
-Durante las pruebas se apreció que la impresión de valores durante la ejecución del cálculo de los histogramas afectaba de forma directa a su tiempo de ejecución, para evitar que esto sea un factor condicionante que pueda alterar los resultados se ha dispuesto de un booleano `enable_print` que permite ejecutar dicho calculo sin la impresión interna.
+Durante las pruebas se apreció que la impresión de valores durante la ejecución del cálculo de los histogramas afectaba de forma directa a su tiempo de ejecución, para evitar que esto sea un factor condicionante que pueda alterar los resultados se ha dispuesto de un booleano `enable_print` que permite ejecutar dicho cálculo sin la impresión interna.
 
-<!-- #### Métodos de impresión y formato de los números
-`printTime`
+#### Métodos de impresión y formato de los números
+Para simplificar la visualización de resultados se ha limitado de forma global a 2 el número de dígitos, esto se encuentra establecido en la variable global `DEF_PRINTED_DIGITS`.
 
-`printTimeTable`
+Para imprimir a lo largo del programa los distintos resultados de las pruebas se han implementado los siguientes métodos:
 
-`DEF_PRINTED_DIGITS`
-gráfica en consola -->
+- `printTime`: Imprime un tiempo pasado por parámetro con un formato específico, este es de los pocos puntos en donde se cambia el número de dígitos para la impresión, cuando termina vuelve a dejarlo como estaba.
+
+- `printTimeTable`: Se han definido dos métodos uno para la impresión de un vector de muestras simples (*t_samples*) y otro para muestras dobles (*t_samples_duo*). En esta se imprimen en formato de tabla los resultados obtenidos. Los nombres de las columnas se reciben en un vector de strings. Adicionalmente se ha implementado una gráfica que permite apreciar visualmente la magnitud de cada uno de los tiempos obtenidos tomando como referencia el valor máximo, además, en el caso de las muestras duales también se imprime en una columna adicional el ganador de cada una, esta impresión puede activarse/desactivarse con el parámetro booleano `print_graphics`.
+
 
 <br>
 
@@ -239,7 +251,7 @@ Para el caso de la distribución uniforme esta no tiene mucho misterio pues cons
 <p align="center">
     <img src="img/unif_prng_printON.PNG" width="75%">
     <br>
-    <em><small>Figura 1. Impresión simplificada del generador.</small></em>
+    <em><small>Figura 1. Impresión del generador de números pseudoaleatorios con distribución uniforme.</small></em>
 </p>
 
 Notar que a diferencia de la distribución uniforme de enteros (*std::uniform_int_distribution*) que genera un valor dentro del intervalo [min, max], la generación de números reales sobre la misma distribución (*std::uniform_real_distribution*) se comprende dentro del intervalo semiabierto [min, max).
@@ -287,11 +299,11 @@ Para ello, estas muestras se colocan todas en el contenedor sesgado (el que tien
 
 En caso de haberse aplicado esta compensación se notificará por consola con el mensaje *"Generando N números adicionales para compensar el truncamiento"*.
 
-Adicionalmente, tras la compensación, se calcula e imprime la distribución (%) final junto al vector de distribución inicial previsto, de esta forma podemos ver como queda finalmente.
+Adicionalmente, tras la compensación, se calcula e imprime la distribución (%) final junto al vector de distribución inicial previsto, de esta forma podemos ver como queda finalmente (*ver figura 2).
 <p align="center">
     <img src="img/sk9010_comp.PNG" width="85%">
     <br>
-    <em><small>Figura 1. Impresión por consola tras la compensación del generador.</small></em>
+    <em><small>Figura 2. Impresión por consola tras la compensación del generador.</small></em>
 </p>
 
 #### Control de la impresión del vector
@@ -300,7 +312,7 @@ Durante la generación de los números aleatorios este imprime por consola el ve
 <p align="center">
     <img src="img/unif_prng_printOFF.PNG" width="75%">
     <br>
-    <em><small>Figura 1. Impresión simplificada del generador.</small></em>
+    <em><small>Figura 3. Impresión simplificada del generador.</small></em>
 </p>
 
 
@@ -315,7 +327,7 @@ Posteriormente ejecuta los métodos de cálculo del histograma acumulado, tanto 
 <p align="center">
     <img src="img/test1_uniform_vs_skewed9010.PNG" width="85%">
     <br>
-    <em><small>Figura 1. Resultados: Ejecución del test de variación de distribución, uniforme vs sesgada, REPS=1.</small></em>
+    <em><small>Figura 4. Resultados: Ejecución del test de variación de distribución, uniforme vs sesgada, REPS=1.</small></em>
 </p>
 
 Inicialmente se ejecutó el experimento con solo 1 repetición, debido a cómo se ha implementado el cálculo de los histogramas paralelos, este tarda un tiempo en terminar variable y poco consistente (en función de donde se encuentre el intervalo sesgado, más acerca de esto en el apartado de *[Conteo de muestras por intervalo](#conteo-de-muestras-por-intervalo)*). 
@@ -325,7 +337,7 @@ Para tener una visión más realista del tiempo que tarda de media, se ha implem
 <p align="center">
     <img src="img/test1_uniform_vs_skewed9010_POSTREPS.PNG" width="85%">
     <br>
-    <em><small>Figura 1. Resultados: Ejecución del test de variación de distribución, uniforme vs sesgada, REPS=15.</small></em>
+    <em><small>Figura 5. Resultados: Ejecución del test de variación de distribución, uniforme vs sesgada, REPS=15.</small></em>
 </p>
 
 Vemos ahora que el tiempo paralelo tiene más coherencia pues está compensando el efecto de aleatoriedad del intervalo sesgado con la repetición del exeperimento.
@@ -352,7 +364,7 @@ De forma análoga al test 1, se ha implementado la variable REPS y se ha ajustad
 <p align="center">
     <img src="img/test2_granularity_on_parallelism.PNG" width="75%">
     <br>
-    <em><small>Figura 1. Resultados: Impacto de la granularidad sobre el paralelismo, REPS=15.</small></em>
+    <em><small>Figura 6. Resultados: Impacto de la granularidad sobre el paralelismo, REPS=15.</small></em>
 </p>
 
 Primero de todo, hay que entender el contexto del experimento, el vector sobre el cual se ha realizado tiene un tamaño pequeño de unos 50 elementos (SIZE = 50).
@@ -376,7 +388,7 @@ Posteriormente se imprime por consola mediante *printTimeTable*
 <p align="center">
     <img src="img/input_data_size_variation_N_BINS=4.PNG" width="75%">
     <br>
-    <em><small>Figura 1. Resultados: test de variación de tamaño.</small></em>
+    <em><small>Figura 7. Resultados: test de variación de tamaño.</small></em>
 </p>
 
 Si analizamos los resultados vemos que a partir de los 1000 números la ejecución secuencial deja de ser óptima (con N_BINS = 4; *ver apartado [Consideraciones](#consideraciones)*), por lo que podemos establecer intuitivamente en **1000** el **límite de tamaño máximo del vector** para una ejecución secuencial.
@@ -391,7 +403,7 @@ El proceso interno és idéntico al del método *input_data_variation_test* pero
 <p align="center">
     <img src="img/N_BINS_variation_test_SIZE=50.PNG" width="75%">
     <br>
-    <em><small>Figura 1. Resultados: test de variación del número de intervalos.</small></em>
+    <em><small>Figura 8. Resultados: test de variación del número de intervalos.</small></em>
 </p>
 
 Nuevamente si analizamos los resultados vemos que a partir de los 100 contenedores la ejecución secuencial deja de ser óptima (con SIZE = 50; *ver apartado [Consideraciones](#consideraciones)*), por lo que podemos establecer intuitivamente en **100** el **límite de contenedores máximo** para una ejecución secuencial.
@@ -406,7 +418,7 @@ Un ejemplo son las siguientes imágenes, ambas corresponden al resultado de la e
     <br>
     <img src="img/res_size1.PNG" width="75%">
     <br>
-    <em><small>Figura 1. Resultados: Ejecuciones del mismo test de variación de tamaño con contexto idéntico.</small></em>
+    <em><small>Figura 9. Resultados: Ejecuciones del mismo test de variación de tamaño con contexto idéntico.</small></em>
 </p>
 
 Vemos que en la primera ejecución se genera un claro límite al cambiar de escala que nos da a entender que la ejecución secuencial es óptima hasta una magnitud de 10^3. No obstante una seguna ejecución del mismo test lo contradice.
@@ -427,13 +439,13 @@ Ejecutar el test de variación de número de intervalos con SIZE=100 no es igual
 <p align="center">
     <img src="img/N_BINS_variation_test_SIZE=100.PNG" width="75%">
     <br>
-    <em><small>Figura 1. Resultados: test de variación del número de intervalos, SIZE=100.</small></em>
+    <em><small>Figura 10. Resultados: test de variación del número de intervalos, SIZE=100.</small></em>
 </p>
 
 <p align="center">
     <img src="img/N_BINS_variation_test_SIZE=1000.PNG" width="75%">
     <br>
-    <em><small>Figura 2. Resultados: test de variación del número de intervalos, SIZE=1000.</small></em>
+    <em><small>Figura 11. Resultados: test de variación del número de intervalos, SIZE=1000.</small></em>
 </p>
 
 Esto deja ver una clara interdependencia entre los límites de tamaño y número de intervalos que en nuestra práctica se han presentado como independientes.
